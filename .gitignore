@@ -1,0 +1,10 @@
+imat-td-2026-202308033-3fbf344fdcb4.json
+
+# OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+
+# Credenciales temporales
+gha-creds-*.json
