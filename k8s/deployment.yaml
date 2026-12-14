@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: frontend-td-app
 spec:
-  replicas: 4
+  replicas: 1
   selector:
     matchLabels:
       run: nginx
@@ -21,6 +21,16 @@ spec:
             configMapKeyRef:
               name: app-td-config
               key: PROFESOR
+        volumeMounts:
+          - mountPath: "/usr/share/nginx/html"
+            name: nginx-storage
+      volumes:
+        - name: nginx-storage
+          persistentVolumeClaim:
+            claimName: frontend-td-app-pvc
+
+
+            
             
 
 
