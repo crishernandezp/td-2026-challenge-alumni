@@ -3,9 +3,13 @@ name: Deploy to GKE
 on:
   push:
     branches:
-      - main
+      - repaso
 
 env:
+  PROJECT_ID: ${{vars.GCP_PROJECT_ID}}
+  GKE_CLUSTER: ${{vars.GKE_CLUSTER}}
+  GKE_ZONE: ${{vars.GKE_ZONE}}
+
 
 jobs:
   deploy:
@@ -16,12 +20,20 @@ jobs:
     - name: Authenticate with Google Cloud
       uses: google-github-actions/auth@v2
       with:
-        credentials_json: 
+        credentials_json: ${{secrets.GCP_CREDENTIALS}}
     - uses: "google-github-actions/setup-gcloud@v2"
       with:
         install_components: "gke-gcloud-auth-plugin"
 
     - name: Deploy to GKE
       run: |
-        gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE
-        kubectl cp index.html $(kubectl get pods -l app=frontend-td-app -o jsonpath="{.items[0].metadata.name}"):/usr/share/nginx/html/index.html
+        gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE --project $PROJECT_ID
+
+        kubectl apply -f k8s/configmap.yaml
+        kubectl apply -f k8s/pvc.yaml
+        kubectl apply -f k8s/deployment.yaml
+        kubectl apply -f k8s/service.yaml
+
+        kubectl rollout status deployment/frontend-td-app --timeout=300s
+
+        kubectl cp index.html $(kubectl get pods -l run=nginx -o jsonpath="{.items[0].metadata.name}"):/usr/share/nginx/html/index.html
